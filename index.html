@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .stats b{display:block;font-size:20px;font-weight:600;white-space:nowrap}
 .chartBox{display:flex;flex-direction:column;gap:10px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:999px;padding:3px}
 .seg button{min-height:34px;padding:0 13px;font-size:13px;color:var(--sub)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .fig{position:relative;flex:1;min-height:260px}
@@ -115,6 +115,7 @@ details .f{margin-top:8px}
 .st{width:100%;border-collapse:collapse}
 .st td,.st th{padding:12px 6px}
 .st .nm{font-weight:700}
+.st tr.sub td{font-size:14px;background:var(--soft)}.st tr.sub td.nm{padding-left:22px;font-weight:500}.st tr.g td{border-top:1px solid var(--sub)}
 .st tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .bar2{height:4px;border-radius:2px;background:var(--soft);margin-top:6px;overflow:hidden}
 .bar2 i{display:block;height:100%;border-radius:2px}
@@ -137,8 +138,8 @@ details .f{margin-top:8px}
 .addRow{display:flex;gap:8px}
 .addRow input{flex:1}
 @media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.st thead{display:none}.st tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.st td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:8px;text-align:right}.st td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left}.st td.nm{grid-column:1/-1;font-size:16px}.st td.nm::before{display:none}.st tr.tot{border-top:2px solid var(--ink)}.st tr.tot td{border:0}}
-@media(max-width:600px){.brand{display:none}.bar .wrap{justify-content:space-between}.mon{font-size:18px}.cal{gap:3px}.d{padding:5px 4px;border-radius:9px}.d .m .u{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.f,.grp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.st thead{display:none}.st tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.st td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:8px;text-align:right}.st td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left}.st td.nm{grid-column:1/-1;font-size:16px}.st td.nm::before{display:none}.st tr.sub{background:var(--soft);padding-left:12px;padding-right:8px}.st tr.sub td{background:none}.st tr.tot{border-top:2px solid var(--ink)}.st tr.tot td{border:0}}
+@media(max-width:600px){.bar button{white-space:nowrap}.bar .ghost{padding:0 11px}.mon{min-width:0}.ib{width:36px}.st tr.g td{border-top:0}.st tr.g{border-top:1px solid var(--sub)}.brand{display:none}.bar .wrap{justify-content:space-between}.mon{font-size:18px}.cal{gap:3px}.d{padding:5px 4px;border-radius:9px}.d .m .u{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.f,.grp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}#line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .6s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
 </style>
 </head>
@@ -186,7 +187,7 @@ details .f{margin-top:8px}
   <section class="sec" id="seiseki">
     <div class="hd"><h2>成績</h2>
       <div class="ctl" style="gap:8px">
-        <div class="seg"><button id="tM" aria-pressed="true">機種別</button><button id="tS" aria-pressed="false">店舗別</button><button id="tP" aria-pressed="false">ポップ別</button></div>
+        <div class="seg"><button id="tM" aria-pressed="true">機種</button><button id="tT" aria-pressed="false">設定</button><button id="tX" aria-pressed="false">機種×設定</button><button id="tS" aria-pressed="false">店舗</button><button id="tP" aria-pressed="false">ポップ</button></div>
         <div class="seg"><button id="sM" aria-pressed="true">表示中の月</button><button id="sY" aria-pressed="false">年</button><button id="sA" aria-pressed="false">全期間</button></div>
       </div>
     </div>
@@ -200,7 +201,7 @@ details .f{margin-top:8px}
   <form id="frm" class="f">
     <label>日付<input type="date" id="fDate" required></label>
     <label>推定設定<input id="fSet" list="setL" placeholder="4 / 456 / 不明"></label>
-    <label class="w">機種名<input id="fMac" list="macL" required placeholder="スマスロ北斗の拳"></label>
+    <label class="w">機種<div class="shopRow"><select id="fMac"></select><button type="button" id="macMgr">機種を管理</button></div></label>
     <label class="w">店舗<div class="shopRow"><select id="fShop"></select><button type="button" id="shopMgr">店舗を管理</button></div></label>
     <div class="popBox"><span class="lbl">ポップ（複数選択できます）</span><div class="chips" id="popChips"></div>
       <div class="popAdd"><input id="popNew" placeholder="この店舗にポップを追加" maxlength="40" enterkeyhint="done"><button type="button" id="popAddBtn">追加</button><button type="button" id="popEdit">編集</button></div></div>
@@ -246,7 +247,7 @@ details .f{margin-top:8px}
   <div class="acts"><span class="sp"></span><button class="ghost" type="button" id="yClose">閉じる</button></div>
 </div></div>
 <datalist id="setL"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>456</option><option>56</option><option>高設定</option><option>低設定</option><option>不明</option></datalist>
-<datalist id="macL"></datalist>
+
 
 <script>
 {
@@ -276,7 +277,10 @@ const DEF_POPS={
  '24軒ハッピー':['増台','24日','金店','X','三銃士','ハッピー君','新台','額縁ライオン','スーツ','ゾンビ','金ハッピー','炎ライオン'],
  '豊平ひまわり':['豊平ひまわり','新台入れ替え','商品入荷','ゾンビ','一閃','HFE','決意','猛追','描く（0のつく日）','Judge','いくぞ','BOOM','躍進','法人','SD','Fight to the Top','集中','Gonext','金盾','ハロウィーン','最終決戦','信念貫く','周年','Phase1','ポニョ','１１時','開幕','BANG']};
 let pops=JSON.parse(JSON.stringify(DEF_POPS));try{const v=JSON.parse(localStorage.getItem('slot-pops')||'null');if(v&&typeof v==='object')pops=v}catch(e){}
-let selPops=new Set(),popEd=false;
+let selPops=new Set(),popEd=false,mgr='shop';
+let macs=[];try{const v=JSON.parse(localStorage.getItem('slot-macs')||'null');if(Array.isArray(v))macs=v}catch(e){}
+const ML=()=>mgr==='mac'?macs:shops;
+function ensureMacs(){if(!macs.length){macs=[...new Set(entries.map(e=>e.mac).filter(Boolean))]}}
 let sp='m';
 let show='both';try{show=localStorage.getItem('slot-show')||'both'}catch(e){}
 let entries=[],view=new Date(),sel=ymd(new Date()),editId=null,tab='m',gm='y',gp='m',col=null,mode='local';
@@ -332,29 +336,36 @@ function render(){
     </div>`}).join(''):`<div class="empty">記録はありません。</div>`;
 
   renderStats(pm,pv);
-  const uniq=k=>[...new Set(entries.map(e=>e[k]).filter(Boolean))];
-  $('macL').innerHTML=uniq('mac').map(v=>`<option value="${esc(v)}">`).join('');
   drawChart();
 }
 
+const setKey=e=>(e.set||'').trim()||'不明';
+const setLbl=v=>/^[0-9]+$/.test(v)?'設定'+v:v;
+const setRank=v=>/^[1-6]$/.test(v)?+v:/^[0-9]+$/.test(v)?10+v.length:v==='不明'?99:50;
 function renderStats(pm,pv){
-  const y=view.getFullYear(),key=tab==='m'?'mac':'shop';
-  const names=e=>tab==='p'?((e.pops&&e.pops.length)?e.pops.map(p=>(e.shop||'店舗未入力')+'：'+p):[(e.shop||'店舗未入力')+'：ポップなし']):[e[key]||'未入力'];
+  const y=view.getFullYear();
   const list=sp==='m'?entries.filter(e=>e.date&&e.date.startsWith(mKey())):sp==='y'?entries.filter(e=>e.date&&e.date.startsWith(y+'-')):entries;
   $('brkSub').textContent=(sp==='m'?y+'年'+(view.getMonth()+1)+'月':sp==='y'?y+'年':'全期間')+'・'+list.length+'回';
-  const g={};
-  list.forEach(e=>names(e).forEach(n=>{const o=(g[n]??={n,c:0,w:0,v:0,f:0});o.c++;if(pv(e)>0)o.w++;o.v+=bal(e);o.f+=diff(e)}));
-  const rows=Object.values(g).sort((a,b)=>pm?b.f-a.f:b.v-a.v);
-  if(!rows.length){$('brk').innerHTML='<div class="empty">この期間の記録はありません。</div>';return}
-  const mx=Math.max(1,...rows.map(r=>Math.abs(pm?r.f:r.v)));
-  const T={n:'合計',c:0,w:0,v:0,f:0};rows.forEach(r=>{T.c+=r.c;T.w+=r.w;T.v+=r.v;T.f+=r.f});
+  if(!list.length){$('brk').innerHTML='<div class="empty">この期間の記録はありません。</div>';return}
+  const A=(l,k)=>{const g={};l.forEach(e=>[].concat(k(e)).forEach(n=>{const o=(g[n]??={n,c:0,w:0,v:0,f:0});o.c++;if(pv(e)>0)o.w++;o.v+=bal(e);o.f+=diff(e)}));return Object.values(g)};
+  const byQ=(a,b)=>pm?b.f-a.f:b.v-a.v, bySet=(a,b)=>setRank(a.n)-setRank(b.n)||(a.n<b.n?-1:1);
+  const popKey=e=>(e.pops&&e.pops.length)?e.pops.map(p=>(e.shop||'店舗未入力')+'：'+p):[(e.shop||'店舗未入力')+'：ポップなし'];
+  let rows;
+  if(tab==='m')rows=A(list,e=>e.mac||'未入力').sort(byQ);
+  else if(tab==='s')rows=A(list,e=>e.shop||'未入力').sort(byQ);
+  else if(tab==='p')rows=A(list,popKey).sort(byQ);
+  else if(tab==='t')rows=A(list,setKey).sort(bySet).map(r=>({...r,n:setLbl(r.n)}));
+  else{rows=[];A(list,e=>e.mac||'未入力').sort(byQ).forEach(m=>{rows.push({...m,k:'g'});A(list.filter(e=>(e.mac||'未入力')===m.n),setKey).sort(bySet).forEach(x=>rows.push({...x,n:setLbl(x.n),k:'sub'}))})}
+  const top=rows.filter(r=>r.k!=='sub'),mx=Math.max(1,...top.map(r=>Math.abs(pm?r.f:r.v)));
+  const T={...A(list,()=>'t')[0],n:'合計'};
   const sy=show!=='mai',sm=show!=='yen',pf=pm?mai:yen;
-  const cells=(r,tot)=>{const q=pm?r.f:r.v;return `<td class="nm" data-l="">${esc(r.n)}${tot?'':`<div class="bar2"><i style="width:${Math.abs(q)/mx*100}%;background:var(--${q>=0?'plus':'minus'})"></i></div>`}</td>
+  const cells=(r,tot)=>{const q=pm?r.f:r.v;return `<td class="nm" data-l="">${r.k==='sub'?'└ ':''}${esc(r.n)}${tot||r.k==='sub'?'':`<div class="bar2"><i style="width:${Math.abs(q)/mx*100}%;background:var(--${q>=0?'plus':'minus'})"></i></div>`}</td>
     <td class="r num" data-l="回数">${r.c}</td><td class="r num" data-l="勝率">${Math.round(r.w/r.c*100)}%</td>
     ${sm?`<td class="r num ${cls(r.f)}" data-l="差枚">${mai(r.f)}</td>`:''}${sy?`<td class="r num ${cls(r.v)}" data-l="収支"><b>${yen(r.v)}</b></td>`:''}
     <td class="r num ${cls(q)}" data-l="平均">${pf(q/r.c)}</td>`};
-  $('brk').innerHTML=`<table class="st"><thead><tr><th>${tab==='m'?'機種':tab==='s'?'店舗':'店舗：ポップ'}</th><th class="r">回数</th><th class="r">勝率</th>${sm?'<th class="r">差枚</th>':''}${sy?'<th class="r">収支</th>':''}<th class="r">平均${pm?'差枚':'収支'}</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr>${cells(r)}</tr>`).join('')}${rows.length>1&&tab!=='p'?`<tr class="tot">${cells(T,true)}</tr>`:''}</tbody></table>`;
+  const head={m:'機種',s:'店舗',p:'店舗：ポップ',t:'推定設定',x:'機種 / 推定設定'}[tab];
+  $('brk').innerHTML=`<table class="st"><thead><tr><th>${head}</th><th class="r">回数</th><th class="r">勝率</th>${sm?'<th class="r">差枚</th>':''}${sy?'<th class="r">収支</th>':''}<th class="r">平均${pm?'差枚':'収支'}</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="${r.k||''}">${cells(r)}</tr>`).join('')}${top.length>1&&tab!=='p'?`<tr class="tot">${cells(T,true)}</tr>`:''}</tbody></table>`;
 }
 /* chart */
 let pts=[];
@@ -413,25 +424,28 @@ const chartRO=new ResizeObserver(()=>drawChart());chartRO.observe($('chart'));
 /* form */
 function fillShops(v){const opts=shops.slice();if(v&&!opts.includes(v))opts.push(v);
   $('fShop').innerHTML='<option value="">（未選択）</option>'+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');$('fShop').value=v||''}
-function saveShops(){setTs=Date.now();try{localStorage.setItem('slot-setts',String(setTs));localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops))}catch(e){}
-  if(mode==='cloud'&&col)col.doc('_settings').set({shops,pops}).catch(()=>{});else queueSync()}
+function saveShops(){setTs=Date.now();try{localStorage.setItem('slot-setts',String(setTs));localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops));localStorage.setItem('slot-macs',JSON.stringify(macs))}catch(e){}
+  if(mode==='cloud'&&col)col.doc('_settings').set({shops,pops,macs}).catch(()=>{});else queueSync()}
 function renderPops(){const sh=$('fShop').value,l=(pops[sh]||[]).slice();selPops.forEach(p=>{if(!l.includes(p))l.push(p)});
   $('popChips').className='chips'+(popEd?' ed':'');$('popEdit').textContent=popEd?'完了':'編集';
   $('popChips').innerHTML=!sh?'<span class="none">店舗を選ぶとポップが選べます</span>':l.length?l.map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="${!popEd&&selPops.has(p)}">${popEd?'× ':''}${esc(p)}</button>`).join(''):'<span class="none">この店舗のポップはまだありません。下から追加できます。</span>'}
 function addPop(){const sh=$('fShop').value,n=$('popNew').value.trim();if(!sh||!n)return;(pops[sh]??=[]);if(!pops[sh].includes(n))pops[sh].push(n);selPops.add(n);$('popNew').value='';saveShops();renderPops()}
-function renderShopList(){$('shopList').innerHTML=shops.map((n,i)=>`<li><span>${esc(n)}</span><button type="button" data-u="${i}" aria-label="上へ">↑</button><button type="button" data-d="${i}" aria-label="下へ">↓</button><button type="button" class="x" data-x="${i}" aria-label="削除">×</button></li>`).join('')||'<li>店舗がありません</li>'}
+function fillMacs(v){ensureMacs();const opts=macs.slice();if(v&&!opts.includes(v))opts.push(v);
+  $('fMac').innerHTML='<option value="">（機種を選択）</option>'+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')+'<option value="__new">＋ 新しい機種を追加…</option>';$('fMac').value=v||''}
+function openMgr(k){mgr=k;$('sT').textContent=k==='mac'?'機種を管理':'店舗を管理';$('shopNew').placeholder=k==='mac'?'機種名を追加':'店舗名を追加';renderShopList();$('ov2').classList.add('on');setTimeout(()=>$('shopNew').focus(),60)}
+function renderShopList(){$('shopList').innerHTML=ML().map((n,i)=>`<li><span>${esc(n)}</span><button type="button" data-u="${i}" aria-label="上へ">↑</button><button type="button" data-d="${i}" aria-label="下へ">↓</button><button type="button" class="x" data-x="${i}" aria-label="削除">×</button></li>`).join('')||`<li>${mgr==='mac'?'機種':'店舗'}がありません。下から追加してください。</li>`}
 function lastFor(shop){return [...entries].reverse().find(e=>shop&&e.shop===shop)||entries[entries.length-1]}
 function setRates(src){$('fLend').value=src?R(src).lend:46;$('fEx').value=src?R(src).ex:52}
 function openForm(e){
   editId=e?e.id:null;$('fT').textContent=e?'記録を編集':'記録する';
   const last=entries[entries.length-1];
-  $('fDate').value=e?e.date:sel;$('fMac').value=e?.mac||'';fillShops(e?e.shop||'':(last?.shop||''));
+  $('fDate').value=e?e.date:sel;fillMacs(e?.mac||'');fillShops(e?e.shop||'':(last?.shop||''));
   $('fNo').value=e?.no||'';$('fSet').value=e?.set||'';$('fMemo').value=e?.memo||'';
   $('fCash').value=e&&R(e).cash?R(e).cash:'';$('fMed').value=e&&R(e).med?R(e).med:'';$('fOut').value=e?R(e).out:'';
   setRates(e||lastFor($('fShop').value));
   selPops=new Set(e?.pops||[]);popEd=false;renderPops();
   $('fDel').style.visibility=e?'visible':'hidden';$('fDel').textContent='削除';$('fDel').dataset.c='';
-  live();$('ov').classList.add('on');setTimeout(()=>$('fMac').focus(),60);
+  live();$('ov').classList.add('on');
 }
 const closeForm=()=>$('ov').classList.remove('on');
 function formEntry(){return {cash:Math.max(0,+$('fCash').value||0),med:Math.max(0,+$('fMed').value||0),outM:Math.max(0,+$('fOut').value||0),lend:+$('fLend').value||46,ex:+$('fEx').value||52}}
@@ -449,7 +463,7 @@ async function persist(e,del){
 $('frm').addEventListener('submit',ev=>{ev.preventDefault();
   const e={id:editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),date:$('fDate').value,mac:$('fMac').value.trim(),
     shop:$('fShop').value.trim(),no:$('fNo').value.trim(),set:$('fSet').value.trim(),memo:$('fMemo').value.trim(),pops:[...selPops],u:Date.now(),...formEntry()};
-  if(!e.date||!e.mac)return;
+  if(e.mac==='__new')e.mac='';if(!e.date||!e.mac){$('fMac').focus();$('fMac').style.borderColor='var(--minus)';return}$('fMac').style.borderColor='';
   sel=e.date;const d=new Date(e.date+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);persist(e,false);closeForm()});
 $('fDel').addEventListener('click',()=>{const b=$('fDel');if(!b.dataset.c){b.dataset.c='1';b.textContent='本当に削除';return}
   const e=entries.find(x=>x.id===editId);if(e)persist(e,true);closeForm()});
@@ -457,15 +471,19 @@ $('fDel').addEventListener('click',()=>{const b=$('fDel');if(!b.dataset.c){b.dat
 $('fShop').addEventListener('change',()=>{selPops=new Set();popEd=false;renderPops();if(!editId){const s=entries.filter(e=>e.shop===$('fShop').value);if(s.length){setRates(s[s.length-1]);live()}}});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.a;$('fCash').value=a?(+$('fCash').value||0)+a:'';live()}));
 $('fCancel').addEventListener('click',closeForm);
-$('shopMgr').addEventListener('click',()=>{renderShopList();$('ov2').classList.add('on');setTimeout(()=>$('shopNew').focus(),60)});
-const closeShops=()=>{$('ov2').classList.remove('on');fillShops($('fShop').value);renderPops()};
+$('shopMgr').addEventListener('click',()=>openMgr('shop'));
+$('macMgr').addEventListener('click',()=>openMgr('mac'));
+let macPrev='';$('fMac').addEventListener('focus',()=>{macPrev=$('fMac').value});
+$('fMac').addEventListener('change',()=>{if($('fMac').value==='__new'){$('fMac').value=macPrev;openMgr('mac')}else macPrev=$('fMac').value});
+const closeShops=()=>{$('ov2').classList.remove('on');if(mgr==='mac')fillMacs($('fMac').value);else{fillShops($('fShop').value);renderPops()}};
 $('shopClose').addEventListener('click',closeShops);
 $('ov2').addEventListener('click',e=>{if(e.target.id==='ov2')closeShops()});
-$('shopAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('shopNew').value.trim();if(!n)return;if(!shops.includes(n))shops.push(n);$('shopNew').value='';saveShops();renderShopList();fillShops(n);selPops=new Set();renderPops()});
+$('shopAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('shopNew').value.trim();if(!n)return;const L=ML();if(!L.includes(n))L.push(n);$('shopNew').value='';saveShops();renderShopList();
+  if(mgr==='mac'){fillMacs(n);macPrev=n;$('ov2').classList.remove('on')}else{fillShops(n);selPops=new Set();renderPops()}});
 $('shopList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.x!==undefined)shops.splice(+d.x,1);
-  else if(d.u!==undefined&&+d.u>0)[shops[+d.u-1],shops[+d.u]]=[shops[+d.u],shops[+d.u-1]];
-  else if(d.d!==undefined&&+d.d<shops.length-1)[shops[+d.d+1],shops[+d.d]]=[shops[+d.d],shops[+d.d+1]];
+  const L=ML();if(d.x!==undefined)L.splice(+d.x,1);
+  else if(d.u!==undefined&&+d.u>0)[L[+d.u-1],L[+d.u]]=[L[+d.u],L[+d.u-1]];
+  else if(d.d!==undefined&&+d.d<L.length-1)[L[+d.d+1],L[+d.d]]=[L[+d.d],L[+d.d+1]];
   saveShops();renderShopList()});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('ov3').classList.contains('on')){$('ov3').classList.remove('on');return}if($('ov2').classList.contains('on'))closeShops();else closeForm()});
@@ -480,9 +498,7 @@ $('next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.ge
 $('today').addEventListener('click',()=>{const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);sel=ymd(t);render()});
 document.querySelectorAll('#showSeg button').forEach(b=>b.addEventListener('click',()=>{show=b.dataset.s;try{localStorage.setItem('slot-show',show)}catch(e){}if(show==='both'){gm='y';seg(['gY','gD'],'gY')}render()}));
 const seg=(ids,on)=>ids.forEach(id=>$(id).setAttribute('aria-pressed',String(id===on)));
-$('tM').addEventListener('click',()=>{tab='m';seg(['tM','tS','tP'],'tM');render()});
-$('tS').addEventListener('click',()=>{tab='s';seg(['tM','tS','tP'],'tS');render()});
-$('tP').addEventListener('click',()=>{tab='p';seg(['tM','tS','tP'],'tP');render()});
+[['tM','m'],['tT','t'],['tX','x'],['tS','s'],['tP','p']].forEach(([id,v],_,all)=>$(id).addEventListener('click',()=>{tab=v;seg(all.map(a=>a[0]),id);render()}));
 $('popChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,sh=$('fShop').value;
   if(popEd){pops[sh]=(pops[sh]||[]).filter(x=>x!==p);selPops.delete(p);saveShops()}else{selPops.has(p)?selPops.delete(p):selPops.add(p)}renderPops()});
 $('popAddBtn').addEventListener('click',addPop);
@@ -502,14 +518,14 @@ function gStatus(t){$('gSt').textContent=t;$('syncBtn').classList.toggle('on',!!
 async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gcfg.token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
   if(!r.ok)throw new Error(r.status===401?'トークンが無効です':r.status===404?'Gistが見つかりません':'HTTP '+r.status);return r.json()}
 async function findGist(){for(let p=1;p<=10;p++){const l=await gh('/gists?per_page=100&page='+p);const g=l.find(x=>x.files&&x.files[FN]);if(g)return g.id;if(l.length<100)break}return null}
-const snapshot=()=>({v:1,entries,deleted,shops,pops,setTs});
+const snapshot=()=>({v:1,entries,deleted,shops,pops,macs,setTs});
 function merge(o){if(!o||typeof o!=='object')return;
   const del={...deleted};for(const [k,t] of Object.entries(o.deleted||{}))del[k]=Math.max(del[k]||0,+t||0);
   const map=new Map();for(const e of [...(Array.isArray(o.entries)?o.entries:[]),...entries]){if(!e||!e.id)continue;const p=map.get(e.id);if(!p||(+e.u||0)>(+p.u||0))map.set(e.id,e)}
   entries=[...map.values()].filter(e=>!((del[e.id]||0)>=(+e.u||0)&&del[e.id])).map(norm).sort(byDate);deleted=del;
-  if((+o.setTs||0)>setTs&&Array.isArray(o.shops)){shops=o.shops;if(o.pops&&typeof o.pops==='object')pops=o.pops;setTs=+o.setTs;
-    try{localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops));localStorage.setItem('slot-setts',String(setTs))}catch(e){}}}
-const fp=o=>JSON.stringify([o.entries,o.deleted,o.shops,o.pops,o.setTs]);
+  if((+o.setTs||0)>setTs&&Array.isArray(o.shops)){shops=o.shops;if(o.pops&&typeof o.pops==='object')pops=o.pops;if(Array.isArray(o.macs))macs=o.macs;setTs=+o.setTs;
+    try{localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops));localStorage.setItem('slot-macs',JSON.stringify(macs));localStorage.setItem('slot-setts',String(setTs))}catch(e){}}}
+const fp=o=>JSON.stringify([o.entries,o.deleted,o.shops,o.pops,o.macs,o.setTs]);
 function queueSync(){if(!gcfg.token||mode==='cloud')return;clearTimeout(sTimer);sTimer=setTimeout(syncNow,1200)}
 async function syncNow(){if(!gcfg.token||mode==='cloud')return;if(syncing){again=true;return}syncing=true;gStatus('GitHubと同期中…');
   try{
@@ -542,7 +558,7 @@ if(gcfg.token){gStatus('GitHubに接続中…');syncNow()}
   let first=true;
   col.onSnapshot(snap=>{
     if(snap.metadata.fromCache&&first)return;clearTimeout(timer);
-    const st=snap.docs.find(x=>x.id==='_settings');if(st&&Array.isArray(st.data().shops)){shops=st.data().shops.slice();if(st.data().pops&&typeof st.data().pops==='object')pops=JSON.parse(JSON.stringify(st.data().pops));try{localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops))}catch(e){}}
+    const st=snap.docs.find(x=>x.id==='_settings');if(st&&Array.isArray(st.data().shops)){shops=st.data().shops.slice();if(st.data().pops&&typeof st.data().pops==='object')pops=JSON.parse(JSON.stringify(st.data().pops));if(Array.isArray(st.data().macs))macs=st.data().macs.slice();try{localStorage.setItem('slot-shops',JSON.stringify(shops));localStorage.setItem('slot-pops',JSON.stringify(pops))}catch(e){}}
     let cloud=snap.docs.filter(x=>x.id!=='_settings').map(s=>norm({id:s.id,...s.data()}));
     if(first){first=false;const local=entries.filter(e=>!cloud.some(c=>c.id===e.id));
       local.forEach(e=>{const {id,...b}=e;col.doc(id).set(b).catch(()=>{})});cloud=cloud.concat(local);
