@@ -85,9 +85,11 @@ th{font-size:12px;color:var(--sub);font-weight:500}
 /* sheet */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .ov.on{display:flex}
-.sheet{background:var(--bg);width:min(540px,100%);max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(4vw,18px) calc(20px + env(safe-area-inset-bottom))}
+.sheet{background:var(--bg);width:min(540px,100%);max-height:94vh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 max(4vw,18px)}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
-.sheet h3{margin:0 0 14px;font-size:18px}
+.sheet h3{margin:0;font-size:18px}
+.sh{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.x1{width:44px;height:44px;padding:0;font-size:24px;line-height:1;background:var(--soft);flex:none}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:500}
 .w{grid-column:1/-1}
@@ -101,7 +103,7 @@ input,select,textarea{font:inherit;font-size:16px;min-height:46px;padding:9px 12
 details{grid-column:1/-1;font-size:13px;color:var(--sub)}
 summary{cursor:pointer;padding:6px 0}
 details .f{margin-top:8px}
-.acts{display:flex;gap:8px;margin-top:16px}
+.acts{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 .acts .sp{margin-right:auto}
 .del{color:var(--minus)}
 #syncBtn.on{border-color:var(--plus);color:var(--plus)}
@@ -197,7 +199,7 @@ details .f{margin-top:8px}
 </main>
 
 <div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
-  <h3 id="fT">記録する</h3>
+  <div class="sh"><h3 id="fT">記録する</h3><button type="button" class="x1" data-close aria-label="閉じる">×</button></div>
   <form id="frm" class="f">
     <label>日付<input type="date" id="fDate" required></label>
     <label>推定設定<input id="fSet" list="setL" placeholder="4 / 456 / 不明"></label>
@@ -232,14 +234,14 @@ details .f{margin-top:8px}
   </div>
 </div></div>
 <div class="ov" id="ov2"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sT">
-  <h3 id="sT">店舗を管理</h3>
+  <div class="sh"><h3 id="sT">店舗を管理</h3><button type="button" class="x1" data-close aria-label="閉じる">×</button></div>
   <ul class="sl" id="shopList"></ul>
   <form class="addRow" id="shopAdd"><input id="shopNew" placeholder="店舗名を追加" maxlength="40"><button class="solid" type="submit">追加</button></form>
   <p class="note">↑↓で並び替え、×で一覧から外せます（過去の記録は消えません）。</p>
   <div class="acts"><span class="sp"></span><button class="ghost" type="button" id="shopClose">閉じる</button></div>
 </div></div>
 <div class="ov" id="ov3"><div class="sheet sy" role="dialog" aria-modal="true" aria-labelledby="yT">
-  <h3 id="yT">端末間の同期（GitHub）</h3>
+  <div class="sh"><h3 id="yT">端末間の同期（GitHub）</h3><button type="button" class="x1" data-close aria-label="閉じる">×</button></div>
   <p>記録をあなたのGitHubの非公開Gistに保存し、スマホやPCと同期します。各端末で一度だけトークンを入力してください。</p>
   <ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=slot-ledger" target="_blank" rel="noopener">トークン作成ページ</a>を開く（gistにだけチェックが入っています）</li><li>有効期限を選んで「Generate token」</li><li>表示された <code>ghp_</code> で始まる文字列を下に貼り付け</li></ol>
   <label class="lbl" for="gTok">トークン</label>
@@ -476,6 +478,7 @@ $('fDel').addEventListener('click',()=>{const b=$('fDel');if(!b.dataset.c){b.dat
 $('fShop').addEventListener('change',()=>{selPops=new Set();popEd=false;renderPops();if(!editId){const s=entries.filter(e=>e.shop===$('fShop').value);if(s.length){setRates(s[s.length-1]);live()}}});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.a;$('fCash').value=a?(+$('fCash').value||0)+a:'';live()}));
 $('fCancel').addEventListener('click',closeForm);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.ov').id;if(o==='ov2')closeShops();else if(o==='ov3')$('ov3').classList.remove('on');else closeForm()}));
 $('shopMgr').addEventListener('click',()=>openMgr('shop'));
 $('macMgr').addEventListener('click',()=>openMgr('mac'));
 let macPrev='';$('fMac').addEventListener('focus',()=>{macPrev=$('fMac').value});
