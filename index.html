@@ -212,7 +212,12 @@ details .f{margin-top:8px}
       <label>貯メダル（枚）<input id="fMed" class="num" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
       <div class="quick"><button type="button" data-a="1000">＋1千円</button><button type="button" data-a="5000">＋5千円</button><button type="button" data-a="10000">＋1万円</button><button type="button" data-a="0">クリア</button></div>
     </div>
-    <label class="w">回収（やめた時の持ちメダル・枚）<input id="fOut" class="num" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <div class="grp">
+      <span>回収</span>
+      <label>メダル（枚）<input id="fOut" class="num" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label>現金（円）<input id="fOutY" class="num" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <span class="hint" style="font-weight:400;color:var(--sub)">貯メダルにした分は「枚」、換金した分は「円」へ。両方入れると合計します。</span>
+    </div>
     <div class="res"><div><span class="lbl">差枚</span><b class="num" id="rDf">±0枚</b></div><div><span class="lbl">収支</span><b class="num" id="rBal">±0円</b></div></div>
     <details><summary id="rateSum">レート：貸出 46枚/1000円・交換 52枚/1000円</summary>
       <div class="f"><label>貸出（1000円で何枚）<input id="fLend" class="num" type="number" inputmode="decimal" min="1" step="0.1" value="46"></label>
@@ -264,9 +269,9 @@ const cls=v=>v>0?'p':v<0?'n':'';
 const WD=['日','月','火','水','木','金','土'];
 
 /* 計算：メダル基準。差枚 = 回収 − 貯メダル − 現金×貸出/1000、収支 = (回収 − 貯メダル)×1000/交換 − 現金 */
-const R=e=>({cash:+e.cash||0,med:+e.med||0,out:+e.outM||0,lend:+e.lend||46,ex:+e.ex||52});
-const diff=e=>{const r=R(e);return Math.round(r.out-r.med-r.cash*r.lend/1000)};
-const bal=e=>{const r=R(e);return Math.round((r.out-r.med)*1000/r.ex-r.cash)};
+const R=e=>({cash:+e.cash||0,med:+e.med||0,out:+e.outM||0,outY:+e.outY||0,lend:+e.lend||46,ex:+e.ex||52});
+const diff=e=>{const r=R(e);return Math.round(r.out+r.outY*r.ex/1000-r.med-r.cash*r.lend/1000)};
+const bal=e=>{const r=R(e);return Math.round((r.out-r.med)*1000/r.ex+r.outY-r.cash)};
 const norm=e=>{if(e.outM===undefined&&(e.in!==undefined||e.out!==undefined)){const ex=52;return {...e,cash:+e.in||0,med:0,outM:Math.round((+e.out||0)*ex/1000),lend:46,ex}}return e};
 
 const DEF_SHOPS=['麻生ハッピー','麻生イーグル','南６ハッピー','イーグルR1','ひまわりタワー','豊平ひまわり','24軒ハッピー'];
@@ -332,7 +337,7 @@ function render(){
     return `<div class="ent" tabindex="0" role="button" data-id="${esc(e.id)}">
       <span class="mn">${esc(e.mac)}</span>
       <span class="rt num">${show==='yen'?`<span class="a ${cls(b)}">${yen(b)}</span>`:`<span class="a ${cls(f)}">${mai(f)}</span>`}${show==='both'?`<span class="b ${cls(b)}">${yen(b)}</span>`:''}</span>
-      <span class="meta">${e.set?`<span class="tag">設定 ${esc(e.set)}</span>`:''}${(e.pops||[]).map(p=>`<span class="tag pop">${esc(p)}</span>`).join('')}${esc(e.shop||'店舗未入力')}${e.no?' · '+esc(e.no)+'番台':''}<br>${inv} → 回収 ${r.out.toLocaleString('ja-JP')}枚${e.memo?'<br>'+esc(e.memo):''}</span>
+      <span class="meta">${e.set?`<span class="tag">設定 ${esc(e.set)}</span>`:''}${(e.pops||[]).map(p=>`<span class="tag pop">${esc(p)}</span>`).join('')}${esc(e.shop||'店舗未入力')}${e.no?' · '+esc(e.no)+'番台':''}<br>${inv} → 回収 ${[r.out?r.out.toLocaleString('ja-JP')+'枚':'',r.outY?r.outY.toLocaleString('ja-JP')+'円':''].filter(Boolean).join(' + ')||'0'}${e.memo?'<br>'+esc(e.memo):''}</span>
     </div>`}).join(''):`<div class="empty">記録はありません。</div>`;
 
   renderStats(pm,pv);
@@ -441,14 +446,14 @@ function openForm(e){
   const last=entries[entries.length-1];
   $('fDate').value=e?e.date:sel;fillMacs(e?.mac||'');fillShops(e?e.shop||'':(last?.shop||''));
   $('fNo').value=e?.no||'';$('fSet').value=e?.set||'';$('fMemo').value=e?.memo||'';
-  $('fCash').value=e&&R(e).cash?R(e).cash:'';$('fMed').value=e&&R(e).med?R(e).med:'';$('fOut').value=e?R(e).out:'';
+  $('fCash').value=e&&R(e).cash?R(e).cash:'';$('fMed').value=e&&R(e).med?R(e).med:'';$('fOut').value=e&&R(e).out?R(e).out:'';$('fOutY').value=e&&R(e).outY?R(e).outY:'';
   setRates(e||lastFor($('fShop').value));
   selPops=new Set(e?.pops||[]);popEd=false;renderPops();
   $('fDel').style.visibility=e?'visible':'hidden';$('fDel').textContent='削除';$('fDel').dataset.c='';
   live();$('ov').classList.add('on');
 }
 const closeForm=()=>$('ov').classList.remove('on');
-function formEntry(){return {cash:Math.max(0,+$('fCash').value||0),med:Math.max(0,+$('fMed').value||0),outM:Math.max(0,+$('fOut').value||0),lend:+$('fLend').value||46,ex:+$('fEx').value||52}}
+function formEntry(){return {cash:Math.max(0,+$('fCash').value||0),med:Math.max(0,+$('fMed').value||0),outM:Math.max(0,+$('fOut').value||0),outY:Math.max(0,+$('fOutY').value||0),lend:+$('fLend').value||46,ex:+$('fEx').value||52}}
 function live(){const e=formEntry(),f=diff(e),b=bal(e);
   $('rDf').textContent=mai(f);$('rDf').className='num '+cls(f);$('rBal').textContent=yen(b);$('rBal').className='num '+cls(b);
   $('rateSum').textContent=`レート：貸出 ${e.lend}枚/1000円・交換 ${e.ex}枚/1000円`}
@@ -467,7 +472,7 @@ $('frm').addEventListener('submit',ev=>{ev.preventDefault();
   sel=e.date;const d=new Date(e.date+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);persist(e,false);closeForm()});
 $('fDel').addEventListener('click',()=>{const b=$('fDel');if(!b.dataset.c){b.dataset.c='1';b.textContent='本当に削除';return}
   const e=entries.find(x=>x.id===editId);if(e)persist(e,true);closeForm()});
-['fCash','fMed','fOut','fLend','fEx'].forEach(id=>$(id).addEventListener('input',live));
+['fCash','fMed','fOut','fOutY','fLend','fEx'].forEach(id=>$(id).addEventListener('input',live));
 $('fShop').addEventListener('change',()=>{selPops=new Set();popEd=false;renderPops();if(!editId){const s=entries.filter(e=>e.shop===$('fShop').value);if(s.length){setRates(s[s.length-1]);live()}}});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.a;$('fCash').value=a?(+$('fCash').value||0)+a:'';live()}));
 $('fCancel').addEventListener('click',closeForm);
