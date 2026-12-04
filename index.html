@@ -158,7 +158,7 @@ details .f{margin-top:8px}
 <main class="wrap">
   <section class="hero">
     <div>
-      <div class="seg" id="showSeg" style="margin-bottom:18px"><button data-s="both" aria-pressed="true">収支＋差枚</button><button data-s="yen" aria-pressed="false">収支のみ</button><button data-s="mai" aria-pressed="false">差枚のみ</button></div>
+      <div class="ctl" style="justify-content:flex-start;margin-bottom:18px"><div class="seg" id="showSeg"><button data-s="both" aria-pressed="true">収支＋差枚</button><button data-s="yen" aria-pressed="false">収支のみ</button><button data-s="mai" aria-pressed="false">差枚のみ</button></div><div class="seg" id="perSeg"><button id="pM" aria-pressed="true">月</button><button id="pY" aria-pressed="false">年</button><button id="pA" aria-pressed="false">全期間</button></div></div>
       <div class="lbl" id="kLbl">今月の収支</div>
       <div class="big num" id="kBal"></div>
       <div class="big2 num" id="kDf"></div>
@@ -167,7 +167,6 @@ details .f{margin-top:8px}
     <div class="chartBox">
       <div class="ctl">
         <div class="seg" id="gSeg"><button id="gY" aria-pressed="true">収支</button><button id="gD" aria-pressed="false">差枚</button></div>
-        <div class="seg"><button id="pM" aria-pressed="true">月</button><button id="pY" aria-pressed="false">年</button><button id="pA" aria-pressed="false">全期間</button></div>
       </div>
       <div class="fig"><svg id="chart" role="img" aria-label="累計の推移グラフ"></svg><div class="tip" id="tip"></div></div>
     </div>
@@ -301,11 +300,11 @@ const mKey=()=>view.getFullYear()+'-'+pad(view.getMonth()+1);
 const sum=(l,f)=>l.reduce((a,e)=>a+f(e),0);
 
 function render(){
-  const y=view.getFullYear(),m=view.getMonth(),me=entries.filter(e=>e.date&&e.date.startsWith(mKey()));
+  const y=view.getFullYear(),m=view.getMonth(),me=gp==='m'?entries.filter(e=>e.date&&e.date.startsWith(mKey())):gp==='y'?entries.filter(e=>e.date&&e.date.startsWith(y+'-')):entries;
   $('mon').textContent=y+'年'+(m+1)+'月';
   const tb=sum(me,bal),td=sum(me,diff);
   const now=new Date(),pm=show==='mai',pv=e=>pm?diff(e):bal(e),pf=pm?mai:yen,pk=pm?kMai:kYen;
-  $('kLbl').textContent=(y===now.getFullYear()&&m===now.getMonth()?'今月':(m+1)+'月')+(pm?'の差枚':'の収支');
+  $('kLbl').textContent=(gp==='m'?(y===now.getFullYear()&&m===now.getMonth()?'今月':y+'年'+(m+1)+'月'):gp==='y'?y+'年':'全期間')+(pm?'の差枚':'の収支');
   const tp=pm?td:tb;$('kBal').textContent=pf(tp);$('kBal').className='big num '+cls(tp);
   $('kDf').textContent='差枚 '+mai(td);$('kDf').className='big2 num '+cls(td);$('kDf').style.display=show==='both'?'':'none';
   document.querySelectorAll('#showSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===show)));
@@ -313,7 +312,7 @@ function render(){
   const days={};me.forEach(e=>{(days[e.date]??=[]).push(e)});
   const dk=Object.keys(days),win=dk.filter(k=>sum(days[k],pv)>0).length;
   $('stats').innerHTML=[
-    ['勝率',dk.length?Math.round(win/dk.length*100)+'%':'—',`${win}勝${dk.length-win}敗`],
+    ['勝率',dk.length?Math.round(win/dk.length*100)+'%':'—',`${win}勝${dk.length-win}敗（${dk.length}日）`],
     ['1日平均',dk.length?pf(tp/dk.length):'—','',dk.length?cls(tp):''],
     ['現金投資',sum(me,e=>R(e).cash).toLocaleString('ja-JP')+'円',''],
     ['貯メダル使用',sum(me,e=>R(e).med).toLocaleString('ja-JP')+'枚','']
@@ -386,7 +385,7 @@ function chartData(){
     const y=view.getFullYear(),last=y<now.getFullYear()?12:y>now.getFullYear()?0:now.getMonth()+1;let c=0;
     for(let m=1;m<=last;m++){const l=entries.filter(e=>e.date&&e.date.startsWith(y+'-'+pad(m))),dv=sum(l,val);c+=dv;out.push({l:m+'月',c,d:dv,p:l.length>0})}
   }else{
-    let c=0;[...new Set(entries.map(e=>e.date))].sort().forEach(k=>{const dv=sum(entries.filter(e=>e.date===k),val);c+=dv;const [yy,mm,dd]=k.split('-');out.push({l:+mm+'/'+(+dd),full:yy+'/'+(+mm)+'/'+(+dd),c,d:dv,p:true})});
+    let c=0;const ds=[...new Set(entries.map(e=>e.date))].sort(),multi=ds.length&&ds[0].slice(0,4)!==ds[ds.length-1].slice(0,4);ds.forEach(k=>{const dv=sum(entries.filter(e=>e.date===k),val);c+=dv;const [yy,mm,dd]=k.split('-');out.push({l:(multi?yy.slice(2)+'/':'')+(+mm)+'/'+(+dd),full:yy+'/'+(+mm)+'/'+(+dd),c,d:dv,p:true})});
   }
   return out;
 }
@@ -515,9 +514,9 @@ $('popEdit').addEventListener('click',()=>{popEd=!popEd;renderPops()});
 [['sM','m'],['sY','y'],['sA','a']].forEach(([id,v])=>$(id).addEventListener('click',()=>{sp=v;seg(['sM','sY','sA'],id);render()}));
 $('gY').addEventListener('click',()=>{gm='y';seg(['gY','gD'],'gY');drawChart()});
 $('gD').addEventListener('click',()=>{gm='d';seg(['gY','gD'],'gD');drawChart()});
-$('pM').addEventListener('click',()=>{gp='m';seg(['pM','pY','pA'],'pM');drawChart()});
-$('pY').addEventListener('click',()=>{gp='y';seg(['pM','pY','pA'],'pY');drawChart()});
-$('pA').addEventListener('click',()=>{gp='a';seg(['pM','pY','pA'],'pA');drawChart()});
+$('pM').addEventListener('click',()=>{gp='m';seg(['pM','pY','pA'],'pM');render()});
+$('pY').addEventListener('click',()=>{gp='y';seg(['pM','pY','pA'],'pY');render()});
+$('pA').addEventListener('click',()=>{gp='a';seg(['pM','pY','pA'],'pA');render()});
 
 /* GitHub Gist sync: 1件ずつ新しい方を採用、削除は記録して統合 */
 const FN='slot-ledger.json';let syncing=false,again=false,sTimer=null;
