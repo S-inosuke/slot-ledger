@@ -52,7 +52,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tip .p{color:light-dark(#9cc2ff,#1a5fe0)}.tip .n{color:light-dark(#ff9d98,#e0302a)}
 /* calendar */
 .sec{padding:clamp(20px,3vw,32px) 0;border-top:1px solid var(--line)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;touch-action:pan-y}
+@media(prefers-reduced-motion:no-preference){.cal.sl-l{animation:slL .22s ease-out}.cal.sl-r{animation:slR .22s ease-out}@keyframes slL{from{transform:translateX(40px);opacity:.3}}@keyframes slR{from{transform:translateX(-40px);opacity:.3}}}
 .wd{text-align:center;font-size:12px;color:var(--sub);padding-bottom:4px}
 .wd:first-child{color:var(--minus)}.wd:nth-child(7){color:var(--plus)}
 .d{position:relative;border-radius:12px;min-height:clamp(62px,9vw,92px);padding:7px 8px;text-align:right;display:flex;flex-direction:column;justify-content:space-between;background:var(--soft);font-weight:500;align-items:stretch}
@@ -495,13 +496,18 @@ $('shopList').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('ov3').classList.contains('on')){$('ov3').classList.remove('on');return}if($('ov2').classList.contains('on'))closeShops();else closeForm()});
 $('addBtn').addEventListener('click',()=>openForm(null));
-$('cal').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)return;
+$('cal').addEventListener('click',e=>{if(swiped){swiped=false;return}const b=e.target.closest('.d');if(!b)return;
   if(sel===b.dataset.k&&!entries.some(x=>x.date===sel)){openForm(null);return}
   sel=b.dataset.k;const d=new Date(sel+'T00:00');if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);render()});
 const pick=e=>{const r=e.target.closest('.ent');if(r)openForm(entries.find(x=>x.id===r.dataset.id))};
 $('list').addEventListener('click',pick);$('list').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e)});
-$('prev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
-$('next').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
+function shiftMonth(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);render();const c=$('cal');c.classList.remove('sl-l','sl-r');void c.offsetWidth;c.classList.add(n>0?'sl-l':'sl-r')}
+$('prev').addEventListener('click',()=>shiftMonth(-1));
+$('next').addEventListener('click',()=>shiftMonth(1));
+let swiped=false,tx=0,ty=0,tt=0;
+$('cal').addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+$('cal').addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-tt<800){swiped=true;setTimeout(()=>{swiped=false},400);shiftMonth(dx<0?1:-1)}},{passive:true});
 $('today').addEventListener('click',()=>{const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);sel=ymd(t);render()});
 document.querySelectorAll('#showSeg button').forEach(b=>b.addEventListener('click',()=>{show=b.dataset.s;try{localStorage.setItem('slot-show',show)}catch(e){}if(show==='both'){gm='y';seg(['gY','gD'],'gY')}render()}));
 const seg=(ids,on)=>ids.forEach(id=>$(id).setAttribute('aria-pressed',String(id===on)));
